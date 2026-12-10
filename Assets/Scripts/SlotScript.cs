@@ -34,7 +34,7 @@ public class SlotScript : MonoBehaviour
         }
 
         
-
+        bool orderFUlfilled = GetComponentInParent<ShipOrders>().checkOrder(crate.GetComponent<CargoItem>());
         Vector3 positionChange = new Vector3(0.0f, -0.005f, 0.0f);
         crate.transform.localScale = new Vector3(0.373f, 0.56f, 0.373f);
         crate.transform.position = transform.position + Vector3.up * 0.5f;

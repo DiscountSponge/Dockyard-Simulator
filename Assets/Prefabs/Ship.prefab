@@ -761,6 +761,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8c6a11694ac6e4a4ebd37ce4aeceabd4, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6424133412372948943}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8c6a11694ac6e4a4ebd37ce4aeceabd4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6238722011100534492}
   m_SourcePrefab: {fileID: 100100000, guid: 8c6a11694ac6e4a4ebd37ce4aeceabd4, type: 3}
 --- !u!1 &1406922399822015860 stripped
 GameObject:
@@ -794,6 +797,21 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &6238722011100534492
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1406922399822015860}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 425a851683e1f2b4c8720f5d9beb930d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShipOrders
+  orders: []
+  item: {fileID: 0}
+  orderCount: 0
 --- !u!4 &1787283481728792526 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8c6a11694ac6e4a4ebd37ce4aeceabd4, type: 3}
