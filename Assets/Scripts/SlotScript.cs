@@ -3,6 +3,7 @@ using UnityEngine;
 public class SlotScript : MonoBehaviour
 {
     public bool isOccupied = false;
+   
 
     // When something falls into the slot's trigger box
     void OnTriggerEnter(Collider other)
@@ -23,7 +24,7 @@ public class SlotScript : MonoBehaviour
     void SnapCrate(GameObject crate)
     {
         isOccupied = true;
-        Debug.Log("Crate caught by slot!");
+        Debug.Log("Crate caught by slot");
 
         // stop physics so it doesnt move about and snap to the slot
         if (crate.TryGetComponent<Rigidbody>(out Rigidbody rb))
@@ -34,21 +35,40 @@ public class SlotScript : MonoBehaviour
         }
 
         
-        bool orderFUlfilled = GetComponentInParent<ShipOrders>().checkOrder(crate.GetComponent<CargoItem>());
-        Vector3 positionChange = new Vector3(0.0f, -0.005f, 0.0f);
+        
+        if (crate.TryGetComponent<CargoItem>(out CargoItem cargoItem))
+        {
+            ShipOrders ship = GetComponentInParent<ShipOrders>();
+
+            if (ship != null)
+            {
+                bool orderFilled = ship.CheckOrder(cargoItem);
+                if (!orderFilled)
+                {
+                    GameState.Instance.RemoveScore(10);
+
+                    Debug.Log("No matching order found for: " + cargoItem.cargoType + " " + cargoItem.name);
+                }
+            }
+
+            // Mark as delivered
+            cargoItem.isDelivered = true;
+            if (GameState.Instance != null)
+            {
+                GameState.Instance.AddScore(10);
+            }
+        }
+
+       
         crate.transform.localScale = new Vector3(0.373f, 0.56f, 0.373f);
         crate.transform.position = transform.position + Vector3.up * 0.5f;
         crate.transform.rotation = Quaternion.Euler(0f, -90f, 0f); // Reset rotation to avoid weird angles when dropping. Will be strasight when dropped
-        // Just give it back to the physics engine and let it fall!
+        // Just give it back to the physics engine and let it fall
         crate.transform.SetParent(transform);
 
-        // 3. Mark it as delivered
-        if (crate.TryGetComponent<CargoItem>(out CargoItem cargo))
-        {
-            cargo.isDelivered = true;
-        }
+      
 
-        // 4. Change layer so the crane can't pick it up again
+        // Change layer so the crane can't pick it up again
         crate.layer = LayerMask.NameToLayer("Delivered");
     }
 

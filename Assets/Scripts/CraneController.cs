@@ -1,13 +1,12 @@
-using System;
 using UnityEngine;
-using UnityEngine.Rendering;
-using static UnityEngine.GraphicsBuffer;
+
 
 public class CraneController : MonoBehaviour
 {
-    private float turnSpeed = 15.0f;
-    private float driveSpeed = 15.0f;
-
+    private float turnSpeed = 20.0f;
+    private float driveSpeed = 20.0f;
+    public AudioSource audioSource;
+    
 
     public Transform craneArm; // Reference to the crane arm transform
     public float armSpeed = 10f; // Speed at which the arm moves
@@ -18,10 +17,8 @@ public class CraneController : MonoBehaviour
     public Transform hook;
     public float hookSpeed = 2f; // Speed at which the hook moves
 
-    public bool hookUp = true; // Boolean to track hook position
-
     public float hookMinHeight = 1f; // Minimum height of the hook
-    public float hookMaxHeight = 5f; // Maximum height of the hook
+    public float hookMaxHeight = 7f; // Maximum height of the hook (increased to clear taller crates)
 
     public Vector2 xBounds = new Vector2(-56f, 72f);// Bounds so crane doesnt fall of the island
     public Vector2 zBounds = new Vector2(-60f, 28f);
@@ -29,10 +26,16 @@ public class CraneController : MonoBehaviour
     private Rigidbody rb;
     private float moveInput;
     private float turnInput;
+    private float hookInput;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+
+        if (hook == null)
+        {
+            Debug.LogError("Crane hook has not been assigned!");
+        }
     }
 
     // Update is called once per frame
@@ -41,7 +44,23 @@ public class CraneController : MonoBehaviour
         // Read driving inputs every frame so they stay responsive
         moveInput = Input.GetAxis("Vertical");
         turnInput = Input.GetAxis("Horizontal");
+        bool isMoving = Mathf.Abs(moveInput) > 0.1f || Mathf.Abs(turnInput) > 0.1f;
 
+        if (audioSource != null)
+        {
+            if (isMoving && !audioSource.isPlaying)
+            {
+                audioSource.Play();
+            }
+            else if (!isMoving && audioSource.isPlaying)
+            {
+                audioSource.Stop();
+            }
+
+           
+            float targetVolume = isMoving ? Mathf.Max(Mathf.Abs(moveInput), Mathf.Abs(turnInput)) : 0f;
+            audioSource.volume = Mathf.Lerp(audioSource.volume, targetVolume, Time.deltaTime * 5f);
+        }
         float swing = 0f;
         if (Input.GetKey(KeyCode.Q)) swing = -1f;
         else if (Input.GetKey(KeyCode.E)) swing = 1f;
@@ -51,22 +70,31 @@ public class CraneController : MonoBehaviour
         craneArm.localPosition = armPosition;
 
 
-        if (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift))
 
+        // Hold Shift to raise the grabber and Ctrl to lower it
+        hookInput = 0f;
+
+        if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
         {
-            hookUp = !hookUp; // flips it from current state to the other
+            hookInput = 1f;
         }
 
-        Vector3 hookPosition = hook.localPosition; //positionrelativce to rest of crane
-
-        if (hookUp)
+        if (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))
         {
-            hookPosition.y = Mathf.MoveTowards(hookPosition.y, hookMaxHeight, hookSpeed * Time.deltaTime); //makes sure hook desnt go up forever, moves it up to max height at a certain speed
-            hook.localPosition = hookPosition; // sets the hook position to the new position
+            hookInput = -1f;
         }
-        else
+
+        // Move the grabber smoothly without detaching it from the crane
+        if (hook != null)
         {
-            hookPosition.y = Mathf.MoveTowards(hookPosition.y, hookMinHeight, hookSpeed * Time.deltaTime); // same as above but moves it down to min height
+            Vector3 hookPosition = hook.localPosition;
+
+            hookPosition.y = Mathf.Clamp(
+                hookPosition.y + hookInput * hookSpeed * Time.deltaTime,
+                hookMinHeight,
+                hookMaxHeight
+            );
+
             hook.localPosition = hookPosition;
         }
     }

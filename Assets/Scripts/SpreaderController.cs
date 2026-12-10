@@ -1,10 +1,12 @@
 using UnityEngine;
 
-public class CrateGrabber : MonoBehaviour
+public class SpreaderController : MonoBehaviour
 {
     public Transform grabber;
     private GameObject crate;
     public float rayDistance = 7f;
+    public AudioSource audioSource;
+    public AudioClip grabSound;
     LayerMask layerMask;
 
     //code from unity docs
@@ -39,6 +41,7 @@ public class CrateGrabber : MonoBehaviour
         { // Modern way of checking for a component
             rb.isKinematic = true;
         }
+        audioSource.PlayOneShot(grabSound);
         target.transform.SetParent(grabber);
         target.transform.localPosition = Vector3.zero;
     }
